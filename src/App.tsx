@@ -5,7 +5,10 @@ import Gallery from "./components/Gallery";
 import PhotoDetail from "./components/PhotoDetail";
 import Cart from "./components/Cart";
 import Payment from "./components/Payment";
+import OrderConfirmation from "./components/OrderConfirmation";
 import Header from "./components/Header";
+import PhotographerPanel from "./components/PhotographerPanel";
+import { photos } from "./components/Gallery";
 
 export interface Photo {
   id: string;
@@ -29,14 +32,18 @@ export interface Customer {
   faceId: string;
 }
 
-type Page = "home" | "gallery" | "detail" | "cart" | "payment" | "success";
+type Page = "home" | "gallery" | "detail" | "cart" | "payment" | "success" | "photographer";
+type Role = "user" | "photographer";
 
 const App: React.FC = () => {
   const [currentPage, setCurrentPage] = useState<Page>("home");
+  const [role, setRole] = useState<Role>("user");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
+  const [lastOrderItems, setLastOrderItems] = useState<CartItem[]>([]);
+  const [lastOrderTotal, setLastOrderTotal] = useState(0);
 
   const handleFaceRecognition = (customerData: Customer) => {
     setCustomer(customerData);
@@ -72,8 +79,19 @@ const App: React.FC = () => {
   );
 
   const handlePaymentSuccess = () => {
+    setLastOrderItems([...cart]);
+    setLastOrderTotal(cartTotal);
     setCurrentPage("success");
     setCart([]);
+  };
+
+  const handleRoleSwitch = (newRole: Role) => {
+    setRole(newRole);
+    if (newRole === "photographer") {
+      setCurrentPage("photographer");
+    } else {
+      setCurrentPage("gallery");
+    }
   };
 
   return (
@@ -84,6 +102,8 @@ const App: React.FC = () => {
           setCurrentPage={setCurrentPage}
           cartCount={cart.reduce((sum, item) => sum + item.quantity, 0)}
           customerName={customer?.name || ""}
+          role={role}
+          onRoleSwitch={handleRoleSwitch}
         />
       )}
 
@@ -108,10 +128,11 @@ const App: React.FC = () => {
             transition={{ duration: 0.4 }}
           >
             <Gallery
-              onSelectPhoto={(photo) => {
+              onSelectPhoto={(photo: Photo) => {
                 setSelectedPhoto(photo);
                 setCurrentPage("detail");
               }}
+              showWatermark={true}
             />
           </motion.div>
         )}
@@ -128,6 +149,7 @@ const App: React.FC = () => {
               photo={selectedPhoto}
               onAddToCart={addToCart}
               onBack={() => setCurrentPage("gallery")}
+              showWatermark={true}
             />
           </motion.div>
         )}
@@ -170,37 +192,32 @@ const App: React.FC = () => {
         {currentPage === "success" && (
           <motion.div
             key="success"
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.5 }}
-            className="flex items-center justify-center min-h-screen"
           >
-            <div className="text-center p-12">
-              <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-                className="w-24 h-24 mx-auto mb-8 rounded-full bg-gradient-to-r from-green-400 to-emerald-500 flex items-center justify-center"
-              >
-                <i className="fas fa-check text-4xl text-white"></i>
-              </motion.div>
-              <h2 className="text-4xl font-bold mb-4" style={{ fontFamily: "'Playfair Display', serif" }}>
-                Ordine Confermato!
-              </h2>
-              <p className="text-gray-400 text-lg mb-8">
-                Grazie per il tuo acquisto, {customer?.name}.<br />
-                Riceverai le tue stampe fotografiche entro 5-7 giorni lavorativi.
-              </p>
-              <button
-                onClick={() => {
-                  setCurrentPage("gallery");
-                }}
-                className="px-8 py-3 bg-gradient-to-r from-[#e94560] to-[#d4af37] rounded-full font-semibold hover:opacity-90 transition-opacity"
-              >
-                Continua lo Shopping
-              </button>
-            </div>
+            <OrderConfirmation
+              customer={customer}
+              items={lastOrderItems}
+              total={lastOrderTotal}
+              onContinue={() => setCurrentPage("gallery")}
+            />
+          </motion.div>
+        )}
+
+        {currentPage === "photographer" && (
+          <motion.div
+            key="photographer"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.4 }}
+          >
+            <PhotographerPanel
+              photos={photos}
+              onBack={() => setCurrentPage("gallery")}
+            />
           </motion.div>
         )}
       </AnimatePresence>

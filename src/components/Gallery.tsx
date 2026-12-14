@@ -1,12 +1,14 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import type { Photo } from "../App";
+import WatermarkImage from "./WatermarkImage";
 
 interface GalleryProps {
   onSelectPhoto: (photo: Photo) => void;
+  showWatermark?: boolean;
 }
 
-const photos: Photo[] = [
+export const photos: Photo[] = [
   {
     id: "1",
     title: "Tramonto sull'Oceano",
@@ -65,7 +67,7 @@ const photos: Photo[] = [
 
 const categories = ["Tutte", "Paesaggio", "Ritratto", "Urbano", "Natura"];
 
-const Gallery: React.FC<GalleryProps> = ({ onSelectPhoto }) => {
+const Gallery: React.FC<GalleryProps> = ({ onSelectPhoto, showWatermark = true }) => {
   const [activeCategory, setActiveCategory] = useState("Tutte");
   const [hoveredPhoto, setHoveredPhoto] = useState<string | null>(null);
 
@@ -92,6 +94,12 @@ const Gallery: React.FC<GalleryProps> = ({ onSelectPhoto }) => {
           Esplora le nostre fotografie d'arte disponibili in stampe di alta qualità.
           Ogni pezzo è unico e realizzato con materiali premium.
         </p>
+        {showWatermark && (
+          <p className="text-xs text-gray-600 mt-2">
+            <i className="fas fa-info-circle mr-1"></i>
+            Le immagini sono protette da filigrana. Acquista per ricevere le versioni originali.
+          </p>
+        )}
       </motion.div>
 
       {/* Filtri categoria */}
@@ -125,12 +133,12 @@ const Gallery: React.FC<GalleryProps> = ({ onSelectPhoto }) => {
             onClick={() => onSelectPhoto(photo)}
           >
             <div className="relative overflow-hidden rounded-2xl bg-gray-900">
-              {/* Immagine */}
+              {/* Immagine con filigrana */}
               <div className="aspect-[4/3] overflow-hidden">
-                <img
-                  src={photo.url}
-                  alt={photo.title}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                <WatermarkImage
+                  photo={photo}
+                  showWatermark={showWatermark}
+                  className="w-full h-full transition-transform duration-700 group-hover:scale-110"
                 />
               </div>
 
@@ -160,9 +168,17 @@ const Gallery: React.FC<GalleryProps> = ({ onSelectPhoto }) => {
               </div>
 
               {/* Badge prezzo (sempre visibile) */}
-              <div className="absolute top-4 right-4 px-3 py-1 bg-black/60 backdrop-blur-sm rounded-full text-sm font-semibold text-[#d4af37]">
+              <div className="absolute top-4 right-4 px-3 py-1 bg-black/60 backdrop-blur-sm rounded-full text-sm font-semibold text-[#d4af37] z-10">
                 €{photo.price}
               </div>
+
+              {/* Badge filigrana */}
+              {showWatermark && (
+                <div className="absolute top-4 left-4 px-2 py-1 bg-black/60 backdrop-blur-sm rounded-full text-xs text-gray-300 z-10">
+                  <i className="fas fa-shield-alt mr-1"></i>
+                  Protetta
+                </div>
+              )}
             </div>
 
             {/* Info sotto la card */}
@@ -181,4 +197,3 @@ const Gallery: React.FC<GalleryProps> = ({ onSelectPhoto }) => {
 };
 
 export default Gallery;
-export { photos };

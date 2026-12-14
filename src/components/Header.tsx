@@ -1,13 +1,17 @@
 import React from "react";
 
+type Role = "user" | "photographer";
+
 interface HeaderProps {
   currentPage: string;
   setCurrentPage: (page: any) => void;
   cartCount: number;
   customerName: string;
+  role: Role;
+  onRoleSwitch: (role: Role) => void;
 }
 
-const Header: React.FC<HeaderProps> = ({ currentPage, setCurrentPage, cartCount, customerName }) => {
+const Header: React.FC<HeaderProps> = ({ currentPage, setCurrentPage, cartCount, customerName, role, onRoleSwitch }) => {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 glass-effect">
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
@@ -29,6 +33,32 @@ const Header: React.FC<HeaderProps> = ({ currentPage, setCurrentPage, cartCount,
 
         {/* Navigation */}
         <nav className="flex items-center gap-2 md:gap-4">
+          {/* Toggle ruolo utente/fotografo */}
+          <div className="hidden md:flex items-center bg-white/5 rounded-xl p-1 mr-2">
+            <button
+              onClick={() => onRoleSwitch("user")}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                role === "user"
+                  ? "bg-gradient-to-r from-[#e94560] to-[#d4af37] text-white"
+                  : "text-gray-400 hover:text-white"
+              }`}
+            >
+              <i className="fas fa-user mr-1"></i>
+              Utente
+            </button>
+            <button
+              onClick={() => onRoleSwitch("photographer")}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                role === "photographer"
+                  ? "bg-gradient-to-r from-[#e94560] to-[#d4af37] text-white"
+                  : "text-gray-400 hover:text-white"
+              }`}
+            >
+              <i className="fas fa-camera mr-1"></i>
+              Fotografo
+            </button>
+          </div>
+
           <button
             onClick={() => setCurrentPage("gallery")}
             className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${

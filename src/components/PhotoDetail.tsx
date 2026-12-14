@@ -1,11 +1,13 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import type { Photo } from "../App";
+import WatermarkImage from "./WatermarkImage";
 
 interface PhotoDetailProps {
   photo: Photo;
   onAddToCart: (photo: Photo, size: string) => void;
   onBack: () => void;
+  showWatermark?: boolean;
 }
 
 const sizes = [
@@ -22,7 +24,7 @@ const materials = [
   { label: "Plexiglass Premium", extra: 80 },
 ];
 
-const PhotoDetail: React.FC<PhotoDetailProps> = ({ photo, onAddToCart, onBack }) => {
+const PhotoDetail: React.FC<PhotoDetailProps> = ({ photo, onAddToCart, onBack, showWatermark = true }) => {
   const [selectedSize, setSelectedSize] = useState(0);
   const [selectedMaterial, setSelectedMaterial] = useState(0);
   const [added, setAdded] = useState(false);
@@ -55,21 +57,29 @@ const PhotoDetail: React.FC<PhotoDetailProps> = ({ photo, onAddToCart, onBack })
       </button>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-        {/* Immagine */}
+        {/* Immagine con filigrana */}
         <motion.div
           initial={{ opacity: 0, x: -30 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.5 }}
         >
           <div className="relative rounded-2xl overflow-hidden bg-gray-900 shadow-2xl">
-            <img
-              src={photo.url}
-              alt={photo.title}
-              className="w-full h-auto object-cover"
+            <WatermarkImage
+              photo={photo}
+              showWatermark={showWatermark}
+              className="w-full h-auto"
             />
-            <div className="absolute top-4 left-4 px-3 py-1 bg-black/60 backdrop-blur-sm rounded-full text-sm text-[#d4af37] font-medium">
+            <div className="absolute top-4 left-4 px-3 py-1 bg-black/60 backdrop-blur-sm rounded-full text-sm text-[#d4af37] font-medium z-10">
               {photo.category}
             </div>
+            {showWatermark && (
+              <div className="absolute bottom-4 left-4 right-4 bg-black/70 backdrop-blur-sm rounded-xl p-3 text-center z-10">
+                <p className="text-sm text-gray-300">
+                  <i className="fas fa-shield-alt text-[#d4af37] mr-2"></i>
+                  Immagine protetta da filigrana • Acquista per ricevere l'originale ad alta risoluzione
+                </p>
+              </div>
+            )}
           </div>
         </motion.div>
 
@@ -185,6 +195,17 @@ const PhotoDetail: React.FC<PhotoDetailProps> = ({ photo, onAddToCart, onBack })
                 <i className="fas fa-undo text-[#d4af37] block text-lg mb-1"></i>
                 Reso 30 giorni
               </div>
+            </div>
+
+            {/* Info download dopo acquisto */}
+            <div className="mt-4 p-3 bg-blue-500/10 border border-blue-500/20 rounded-xl">
+              <p className="text-xs text-blue-300 flex items-start gap-2">
+                <i className="fas fa-download mt-0.5"></i>
+                <span>
+                  Dopo l'acquisto riceverai via email le foto in alta risoluzione <strong>senza filigrana</strong>, 
+                  pronte per la stampa o l'uso digitale.
+                </span>
+              </p>
             </div>
           </div>
         </motion.div>
