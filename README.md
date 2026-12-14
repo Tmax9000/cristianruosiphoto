@@ -1,0 +1,2 @@
+# cristianruosiphoto
+programma di vendita 
